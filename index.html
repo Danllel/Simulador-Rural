@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Producción Sostenible - Sector Rural Colombiano</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --primary-dark: #1f6b42;
+            --secondary: #8B4513;
+            --accent: #FFD700;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --success: #28a745;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e6f4ea 0%, #c8e6c9 100%);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path fill="white" d="M50,5 L60,35 L90,35 L65,55 L75,85 L50,65 L25,85 L35,55 L10,35 L40,35 Z"/></svg>');
+            background-size: 50px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        
+        h2 {
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        section {
+            padding: 3rem 1rem;
+            margin: 1rem auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        select, button {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            width: 100%;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        select {
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-top: 1rem;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 139, 87, 0.4);
+        }
+        
+        .slider-container {
+            margin: 1.5rem 0;
+        }
+        
+        .slider-value {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        .results-container {
+            display: none;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #e8f5e9;
+            border-radius: 10px;
+            border-left: 5px solid var(--success);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .impact-indicators {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .indicator {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+        
+        .indicator-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        
+        .chart-container {
+            margin: 2rem 0;
+            height: 300px;
+        }
+        
+        .recommendations {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #fff3cd;
+            border-radius: 10px;
+            border-left: 5px solid var(--warning);
+        }
+        
+        .recommendations ul {
+            padding-left: 1.5rem;
+        }
+        
+        .recommendations li {
+            margin-bottom: 0.5rem;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 3rem;
+        }
+        
+        .eco-badge {
+            display: inline-block;
+            background: var(--success);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            section {
+                padding: 2rem 1rem;
+            }
+            
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Simulador de Producción Sostenible</h1>
+            <p>Explora el impacto de tus decisiones en el ecosistema rural colombiano</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <section id="introduccion">
+            <h2>Introducción</h2>
+            <p>Este simulador te permite experimentar con diferentes estrategias de producción rural en Colombia y observar su impacto ambiental. Ajusta las variables a continuación y observa cómo tus decisiones afectan la sostenibilidad del ecosistema.</p>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Problema Actual</h3>
+                    <p>El sector rural colombiano enfrenta desafíos como deforestación, pérdida de biodiversidad, contaminación de suelos y aguas, y cambio climático.</p>
+                </div>
+                <div class="card">
+                    <h3>Objetivo del Simulador</h3>
+                    <p>Identificar prácticas sostenibles que equilibren la producción agrícola con la conservación del ecosistema.</p>
+                </div>
+                <div class="card">
+                    <h3>Impacto Esperado</h3>
+                    <p>Promover decisiones informadas que contribuyan al desarrollo regional sostenible en Colombia.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="simulador">
+            <h2>Simulador Interactivo</h2>
+            <p>Ajusta los siguientes parámetros para simular diferentes escenarios de producción rural:</p>
+            
+            <form id="form-simulador">
+                <div class="card-grid">
+                    <div class="control-group">
+                        <label for="cultivo">Tipo de Cultivo:</label>
+                        <select id="cultivo">
+                            <option value="cafe">Café (Sombra)</option>
+                            <option value="platano">Plátano</option>
+                            <option value="palm">Palma Aceitera</option>
+                            <option value="maiz">Maíz</option>
+                            <option value="cacao">Cacao</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="suelo">Manejo de Suelo:</label>
+                        <select id="suelo">
+                            <option value="rotacion">Rotación de Cultivos</option>
+                            <option value="organico">Abono Orgánico</option>
+                            <option value="quimico">Fertilizantes Químicos</option>
+                            <option value="labranza">Labranza Mínima</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="agua">Sistema de Riego:</label>
+                        <select id="agua">
+                            <option value="goteo">Riego por Goteo</option>
+                            <option value="lluvia">Dependiente de Lluvia</option>
+                            <option value="inundacion">Riego por Inundación</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="bosque">Cobertura Boscosa (%):</label>
+                        <div class="slider-value">
+                            <span>0%</span>
+                            <span id="bosque-value">50%</span>
+                            <span>100%</span>
+                        </div>
+                        <input type="range" id="bosque" min="0" max="100" value="50">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="biodiversidad">Prácticas de Conservación:</label>
+                        <select id="biodiversidad">
+                            <option value="alta">Corredores Biológicos</option>
+                            <option value="media">Cercas Vivas</option>
+                            <option value="baja">Mínima Conservación</option>
+                            <option value="ninguna">Sin Medidas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="clima">Condición Climática:</label>
+                        <select id="clima">
+                            <option value="normal">Normal</option>
+                            <option value="sequia">Sequía</option>
+                            <option value="lluvia">Lluvias Intensas</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="button" onclick="simular()">Simular Impacto Ambiental</button>
+            </form>
+
+            <div id="resultados" class="results-container">
+                <h3>Resultados de la Simulación</h3>
+                <p id="impacto-texto"></p>
+                
+                <div class="impact-indicators">
+                    <div class="indicator" id="suelo-indicator">
+                        <h4>Calidad del Suelo</h4>
+                        <div class="indicator-value">75%</div>
+                        <div id="suelo-bar" style="height: 10px; background: #ddd; border-radius: 5px; overflow: hidden;">
+                            <div style="height: 100%; width: 75%; background: var(--success);"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator" id="agua-indicator">
+                        <h4>Disponibilidad de Agua</h4>
+                        <div class="indicator-value">60%</div>
+                        <div id="agua-bar" style="height: 10px; background: #ddd; border-radius: 5px; overflow: hidden;">
+                            <div style="height: 100%; width: 60%; background: var(--primary);"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator" id="biodiversidad-indicator">
+                        <h4>Biodiversidad</h4>
+                        <div class="indicator-value">45%</div>
+                        <div id="biodiversidad-bar" style="height: 10px; background: #ddd; border-radius: 5px; overflow: hidden;">
+                            <div style="height: 100%; width: 45%; background: var(--warning);"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator" id="produccion-indicator">
+                        <h4>Producción</h4>
+                        <div class="indicator-value">80%</div>
+                        <div id="produccion-bar" style="height: 10px; background: #ddd; border-radius: 5px; overflow: hidden;">
+                            <div style="height: 100%; width: 80%; background: var(--secondary);"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="impactChart"></canvas>
+                </div>
+                
+                <div class="recommendations">
+                    <h4>Recomendaciones para Mejorar:</h4>
+                    <ul id="recommendations-list">
+                        <li>Implementar sistemas agroforestales para mejorar la biodiversidad</li>
+                        <li>Utilizar abonos orgánicos para mantener la salud del suelo</li>
+                        <li>Establecer corredores biológicos para conectar fragmentos de bosque</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="conclusiones">
+            <h2>Conclusiones</h2>
+            <p>El manejo sostenible del ecosistema rural es fundamental para garantizar la seguridad alimentaria, conservar la biodiversidad y mitigar el cambio climático en Colombia.</p>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Impacto Positivo</h3>
+                    <p>Las prácticas sostenibles como la agroforestería, rotación de cultivos y conservación de bosques generan beneficios ambientales y económicos a largo plazo.</p>
+                </div>
+                <div class="card">
+                    <h3>Desafíos</h3>
+                    <p>La transición hacia sistemas productivos más sostenibles requiere inversión, capacitación y políticas de apoyo.</p>
+                </div>
+                <div class="card">
+                    <h3>Oportunidades</h3>
+                    <p>Colombia tiene un potencial enorme para desarrollar modelos de producción que reconcilien el desarrollo rural con la conservación ambiental.</p>
+                </div>
+            </div>
+            
+            <p style="margin-top: 1.5rem; text-align: center;">
+                <span class="eco-badge">Sostenibilidad</span>
+                <span class="eco-badge">Desarrollo Regional</span>
+                <span class="eco-badge">Conservación</span>
+            </p>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Simulador desarrollado para la Electiva CMD: Ingeniería y Desarrollo Regional</p>
+            <p>© 2025 - Facultad de Ingeniería - Programa de Ingeniería de Sistemas</p>
+        </div>
+    </footer>
+
+    <script>
+        // Actualizar valor del slider de cobertura boscosa
+        document.getElementById('bosque').addEventListener('input', function() {
+            document.getElementById('bosque-value').textContent = this.value + '%';
+        });
+        
+        // Inicializar gráfico
+        let impactChart;
+        const ctx = document.getElementById('impactChart').getContext('2d');
+        
+        function initChart() {
+            impactChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Suelo', 'Agua', 'Biodiversidad', 'Producción', 'Resiliencia', 'Emisiones'],
+                    datasets: [{
+                        label: 'Impacto Ambiental',
+                        data: [75, 60, 45, 80, 65, 40],
+                        backgroundColor: 'rgba(46, 139, 87, 0.2)',
+                        borderColor: 'rgba(46, 139, 87, 1)',
+                        pointBackgroundColor: 'rgba(46, 139, 87, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(46, 139, 87, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Función de simulación
+        function simular() {
+            // Obtener valores de los controles
+            const cultivo = document.getElementById('cultivo').value;
+            const suelo = document.getElementById('suelo').value;
+            const agua = document.getElementById('agua').value;
+            const bosque = parseInt(document.getElementById('bosque').value);
+            const biodiversidad = document.getElementById('biodiversidad').value;
+            const clima = document.getElementById('clima').value;
+            
+            // Calcular impactos (lógica simplificada)
+            let sueloValue = 50;
+            let aguaValue = 50;
+            let biodiversidadValue = 50;
+            let produccionValue = 50;
+            
+            // Impacto del tipo de cultivo
+            if (cultivo === 'cafe') {
+                sueloValue += 15;
+                aguaValue += 5;
+                biodiversidadValue += 20;
+                produccionValue += 10;
+            } else if (cultivo === 'palm') {
+                sueloValue -= 10;
+                aguaValue -= 15;
+                biodiversidadValue -= 20;
+                produccionValue += 20;
+            } else if (cultivo === 'cacao') {
+                sueloValue += 10;
+                aguaValue += 5;
+                biodiversidadValue += 15;
+                produccionValue += 5;
+            }
+            
+            // Impacto del manejo de suelo
+            if (suelo === 'organico') {
+                sueloValue += 20;
+                aguaValue += 5;
+                biodiversidadValue += 10;
+            } else if (suelo === 'quimico') {
+                sueloValue -= 15;
+                aguaValue -= 10;
+                biodiversidadValue -= 15;
+                produccionValue += 10;
+            } else if (suelo === 'labranza') {
+                sueloValue += 10;
+                aguaValue += 5;
+            }
+            
+            // Impacto del sistema de riego
+            if (agua === 'goteo') {
+                aguaValue += 20;
+            } else if (agua === 'inundacion') {
+                aguaValue -= 15;
+                sueloValue -= 5;
+            }
+            
+            // Impacto de la cobertura boscosa
+            sueloValue += bosque * 0.2;
+            aguaValue += bosque * 0.3;
+            biodiversidadValue += bosque * 0.4;
+            
+            // Impacto de prácticas de conservación
+            if (biodiversidad === 'alta') {
+                biodiversidadValue += 25;
+                sueloValue += 10;
+            } else if (biodiversidad === 'media') {
+                biodiversidadValue += 15;
+                sueloValue += 5;
+            } else if (biodiversidad === 'ninguna') {
+                biodiversidadValue -= 20;
+            }
+            
+            // Impacto del clima
+            if (clima === 'sequia') {
+                aguaValue -= 20;
+                produccionValue -= 15;
+            } else if (clima === 'lluvia') {
+                aguaValue += 10;
+                sueloValue -= 5;
+            }
+            
+            // Asegurar que los valores estén entre 0 y 100
+            sueloValue = Math.max(0, Math.min(100, sueloValue));
+            aguaValue = Math.max(0, Math.min(100, aguaValue));
+            biodiversidadValue = Math.max(0, Math.min(100, biodiversidadValue));
+            produccionValue = Math.max(0, Math.min(100, produccionValue));
+            
+            // Calcular puntuación general
+            const puntuacionGeneral = (sueloValue + aguaValue + biodiversidadValue + produccionValue) / 4;
+            
+            // Actualizar indicadores
+            document.getElementById('suelo-indicator').querySelector('.indicator-value').textContent = Math.round(sueloValue) + '%';
+            document.getElementById('suelo-bar').querySelector('div').style.width = sueloValue + '%';
+            document.getElementById('suelo-bar').querySelector('div').style.background = 
+                sueloValue > 70 ? 'var(--success)' : sueloValue > 40 ? 'var(--warning)' : 'var(--danger)';
+            
+            document.getElementById('agua-indicator').querySelector('.indicator-value').textContent = Math.round(aguaValue) + '%';
+            document.getElementById('agua-bar').querySelector('div').style.width = aguaValue + '%';
+            document.getElementById('agua-bar').querySelector('div').style.background = 
+                aguaValue > 70 ? 'var(--primary)' : aguaValue > 40 ? 'var(--warning)' : 'var(--danger)';
+            
+            document.getElementById('biodiversidad-indicator').querySelector('.indicator-value').textContent = Math.round(biodiversidadValue) + '%';
+            document.getElementById('biodiversidad-bar').querySelector('div').style.width = biodiversidadValue + '%';
+            document.getElementById('biodiversidad-bar').querySelector('div').style.background = 
+                biodiversidadValue > 70 ? 'var(--success)' : biodiversidadValue > 40 ? 'var(--warning)' : 'var(--danger)';
+            
+            document.getElementById('produccion-indicator').querySelector('.indicator-value').textContent = Math.round(produccionValue) + '%';
+            document.getElementById('produccion-bar').querySelector('div').style.width = produccionValue + '%';
+            document.getElementById('produccion-bar').querySelector('div').style.background = 
+                produccionValue > 70 ? 'var(--secondary)' : produccionValue > 40 ? 'var(--warning)' : 'var(--danger)';
+            
+            // Actualizar gráfico
+            impactChart.data.datasets[0].data = [
+                sueloValue, 
+                aguaValue, 
+                biodiversidadValue, 
+                produccionValue, 
+                (sueloValue + aguaValue) / 2, 
+                100 - (sueloValue + biodiversidadValue) / 2
+            ];
+            impactChart.update();
+            
+            // Actualizar texto de resultado
+            const resultadoTexto = document.getElementById('impacto-texto');
+            if (puntuacionGeneral >= 70) {
+                resultadoTexto.innerHTML = `✅ <strong>Excelente impacto ambiental!</strong> Tu configuración demuestra un equilibrio saludable entre producción y conservación. Puntuación: ${Math.round(puntuacionGeneral)}/100`;
+            } else if (puntuacionGeneral >= 50) {
+                resultadoTexto.innerHTML = `⚠️ <strong>Impacto ambiental moderado.</strong> Hay espacio para mejorar algunas prácticas. Puntuación: ${Math.round(puntuacionGeneral)}/100`;
+            } else {
+                resultadoTexto.innerHTML = `❌ <strong>Alto impacto ambiental negativo.</strong> Considera cambiar varias prácticas para mejorar la sostenibilidad. Puntuación: ${Math.round(puntuacionGeneral)}/100`;
+            }
+            
+            // Generar recomendaciones
+            const recommendationsList = document.getElementById('recommendations-list');
+            recommendationsList.innerHTML = '';
+            
+            if (sueloValue < 60) {
+                recommendationsList.innerHTML += '<li>Mejorar la salud del suelo mediante abonos orgánicos y rotación de cultivos</li>';
+            }
+            
+            if (aguaValue < 60) {
+                recommendationsList.innerHTML += '<li>Implementar sistemas de riego eficientes y captación de agua lluvia</li>';
+            }
+            
+            if (biodiversidadValue < 60) {
+                recommendationsList.innerHTML += '<li>Establecer corredores biológicos y mantener cobertura boscosa</li>';
+            }
+            
+            if (produccionValue < 60) {
+                recommendationsList.innerHTML += '<li>Diversificar cultivos para mejorar la resiliencia productiva</li>';
+            }
+            
+            if (recommendationsList.innerHTML === '') {
+                recommendationsList.innerHTML = '<li>¡Buen trabajo! Tus prácticas actuales son sostenibles. Considera compartir estas estrategias con otros productores.</li>';
+            }
+            
+            // Mostrar resultados
+            document.getElementById('resultados').style.display = 'block';
+        }
+        
+        // Inicializar la página
+        window.onload = function() {
+            initChart();
+        };
+    </script>
+</body>
+</html>
